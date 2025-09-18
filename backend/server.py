@@ -292,7 +292,17 @@ async def get_content_history(user_email: str):
         {"user_id": user.id}
     ).sort("created_at", -1).limit(50).to_list(50)
     
-    return [parse_from_mongo(content) for content in content_history]
+    # Convert MongoDB documents to proper format
+    formatted_history = []
+    for content in content_history:
+        # Remove MongoDB ObjectId fields
+        if '_id' in content:
+            del content['_id']
+        # Parse datetime strings back to proper format
+        content = parse_from_mongo(content)
+        formatted_history.append(content)
+    
+    return formatted_history
 
 @api_router.get("/pricing")
 async def get_pricing():
