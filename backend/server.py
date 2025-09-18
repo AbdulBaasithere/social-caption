@@ -175,26 +175,54 @@ Format your response as JSON with:
         
         # Parse JSON response
         import json
+        import re
         try:
-            parsed_response = json.loads(response)
-        except:
-            # Fallback if JSON parsing fails
-            if request.content_type == "caption":
-                parsed_response = {
-                    "content": response,
-                    "hashtags": ["#viral", "#socialmedia", "#content"],
-                    "engagement_tips": ["Post at peak hours", "Engage with comments quickly"]
-                }
-            elif request.content_type == "hashtags":
-                parsed_response = {
-                    "hashtags": response.split() if response else ["#trending", "#viral"],
-                    "engagement_tips": ["Use mix of popular and niche hashtags"]
-                }
-            else:
-                parsed_response = {
-                    "content": response,
-                    "engagement_tips": ["Post consistently", "Analyze your metrics"]
-                }
+            # Clean the response first - remove markdown code blocks
+            cleaned_response = response.strip()
+            if cleaned_response.startswith('```json'):
+                cleaned_response = cleaned_response[7:]
+            if cleaned_response.endswith('```'):
+                cleaned_response = cleaned_response[:-3]
+            cleaned_response = cleaned_response.strip()
+            
+            # Remove any extraneous formatting
+            cleaned_response = re.sub(r'^```.*?\n', '', cleaned_response, flags=re.MULTILINE)
+            cleaned_response = re.sub(r'\n```$', '', cleaned_response, flags=re.MULTILINE)
+            
+            parsed_response = json.loads(cleaned_response)
+        except Exception as json_error:
+            # Advanced fallback parsing for malformed responses
+            try:
+                # Try to extract JSON-like content using regex
+                json_pattern = r'\{.*\}'
+                json_match = re.search(json_pattern, response, re.DOTALL)
+                if json_match:
+                    parsed_response = json.loads(json_match.group())
+                else:
+                    raise json_error
+            except:
+                # Final fallback if JSON parsing fails completely
+                if request.content_type == "caption":
+                    parsed_response = {
+                        "content": response,
+                        "hashtags": ["#viral", "#socialmedia", "#content"],
+                        "engagement_tips": ["Post at peak hours", "Engage with comments quickly"]
+                    }
+                elif request.content_type == "hashtags":
+                    # Extract hashtags from response text
+                    hashtag_pattern = r'#\w+'
+                    found_hashtags = re.findall(hashtag_pattern, response)
+                    if not found_hashtags:
+                        found_hashtags = ["#trending", "#viral", "#socialmedia"]
+                    parsed_response = {
+                        "hashtags": found_hashtags,
+                        "engagement_tips": ["Use mix of popular and niche hashtags"]
+                    }
+                else:
+                    parsed_response = {
+                        "content": response,
+                        "engagement_tips": ["Post consistently", "Analyze your metrics"]
+                    }
         
         return parsed_response
         
