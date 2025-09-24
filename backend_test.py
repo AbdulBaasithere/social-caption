@@ -5,7 +5,11 @@ from datetime import datetime
 import time
 
 class SocialMediaAPITester:
+<<<<<<< HEAD
     def __init__(self, base_url="https://caption-craft-11.preview.emergentagent.com"):
+=======
+    def __init__(self, base_url="http://localhost:8000"):
+>>>>>>> da31648 (Initial commit)
         self.base_url = base_url
         self.api_url = f"{base_url}/api"
         self.test_user_email = "tester@example.com"
@@ -20,7 +24,11 @@ class SocialMediaAPITester:
         headers = {'Content-Type': 'application/json'}
 
         self.tests_run += 1
+<<<<<<< HEAD
         print(f"\n🔍 Testing {name}...")
+=======
+        print(f"\n🔍Testing {name}...")
+>>>>>>> da31648 (Initial commit)
         print(f"   URL: {url}")
         
         try:
@@ -32,7 +40,11 @@ class SocialMediaAPITester:
             success = response.status_code == expected_status
             if success:
                 self.tests_passed += 1
+<<<<<<< HEAD
                 print(f"✅ Passed - Status: {response.status_code}")
+=======
+                print(f"Passed - Status: {response.status_code}")
+>>>>>>> da31648 (Initial commit)
                 try:
                     response_data = response.json()
                     print(f"   Response: {json.dumps(response_data, indent=2)[:200]}...")
@@ -40,7 +52,11 @@ class SocialMediaAPITester:
                 except:
                     return True, {}
             else:
+<<<<<<< HEAD
                 print(f"❌ Failed - Expected {expected_status}, got {response.status_code}")
+=======
+                print(f"Failed - Expected {expected_status}, got {response.status_code}")
+>>>>>>> da31648 (Initial commit)
                 try:
                     error_data = response.json()
                     print(f"   Error: {error_data}")
@@ -49,7 +65,11 @@ class SocialMediaAPITester:
                 return False, {}
 
         except Exception as e:
+<<<<<<< HEAD
             print(f"❌ Failed - Error: {str(e)}")
+=======
+            print(f"Failed - Error: {str(e)}")
+>>>>>>> da31648 (Initial commit)
             return False, {}
 
     def test_root_endpoint(self):
@@ -162,7 +182,11 @@ class SocialMediaAPITester:
             return False
 
 def main():
+<<<<<<< HEAD
     print("🚀 Starting Social Media Content Generator API Tests")
+=======
+    print("🚀Starting Social Media Content Generator API Tests")
+>>>>>>> da31648 (Initial commit)
     print("=" * 60)
     
     tester = SocialMediaAPITester()

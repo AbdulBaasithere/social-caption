@@ -1,0 +1,1 @@
+# Check how many instances of the problematic pattern exist\nwith open('backend/server.py', 'rb') as f:\n    content = f.read()\n\ncount = content.count(b\"cleaned_response = re.sub(r'^```.*?\\r\\n'\")\nprint('Found:', count, 'instances of the problematic pattern')

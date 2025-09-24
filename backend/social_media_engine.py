@@ -53,6 +53,17 @@ class Testimonial(BaseModel):
     approved: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
+<<<<<<< HEAD
+=======
+def prepare_for_mongo(data: dict) -> dict:
+    """Convert datetime objects to ISO strings for MongoDB storage"""
+    for key, value in data.items():
+        if isinstance(value, datetime):
+            data[key] = value.isoformat()
+    return data
+
+
+>>>>>>> da31648 (Initial commit)
 class SocialMediaEngine:
     def __init__(self, llm_key: str, db):
         self.llm_key = llm_key
@@ -85,8 +96,13 @@ class SocialMediaEngine:
             "tiktok": [{"hour": 18, "minute": 0}, {"hour": 22, "minute": 0}]
         }
 
+<<<<<<< HEAD
     async def generate_daily_tips(self) -> List[SocialPost]:
         """Generate daily social media tips for all platforms"""
+=======
+    async def generate_daily_tips(self, day_offset: timedelta = timedelta(days=0)) -> List[SocialPost]:
+        """Generate daily social media tips for all platforms with optional day offset"""
+>>>>>>> da31648 (Initial commit)
         posts = []
         
         for platform, times in self.posting_schedule.items():
@@ -108,6 +124,7 @@ class SocialMediaEngine:
                 scheduled_time = now.replace(
                     hour=time_slot["hour"], 
                     minute=time_slot["minute"], 
+<<<<<<< HEAD
                     second=0, 
                     microsecond=0
                 )
@@ -116,6 +133,12 @@ class SocialMediaEngine:
                 if scheduled_time <= now:
                     scheduled_time += timedelta(days=1)
                 
+=======
+                    second=0,
+                    microsecond=0
+                )
+                
+>>>>>>> da31648 (Initial commit)
                 post = SocialPost(
                     platform=platform,
                     content_type="tip",
@@ -187,7 +210,11 @@ class SocialMediaEngine:
                 "engagement_tips": ["Engage with your audience", "Post consistently"]
             }
 
+<<<<<<< HEAD
     async def auto_respond_to_comments(self, comments: List[Dict[str, Any]]) -> List[Comment]:
+=======
+    async def auto_respond_to_comments(self, comments: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+>>>>>>> da31648 (Initial commit)
         """Generate AI responses to social media comments"""
         responses = []
         
@@ -224,8 +251,12 @@ class SocialMediaEngine:
                     responded=True
                 )
                 
+<<<<<<< HEAD
                 responses.append(comment)
                 
+=======
+                responses.append(comment.model_dump())
+>>>>>>> da31648 (Initial commit)
             except Exception as e:
                 # Fallback response
                 comment = Comment(
@@ -236,7 +267,11 @@ class SocialMediaEngine:
                     ai_response="Thanks for your comment! 😊 We appreciate your engagement!",
                     responded=True
                 )
+<<<<<<< HEAD
                 responses.append(comment)
+=======
+                responses.append(comment.model_dump())
+>>>>>>> da31648 (Initial commit)
         
         return responses
 
@@ -316,4 +351,157 @@ class SocialMediaEngine:
             "scheduled_posts": total_posts - published_posts,
             "total_responses": total_responses,
             "platform_breakdown": platform_stats
+<<<<<<< HEAD
         }
+=======
+        }
+        
+    async def share_user_generated_content(self, content: UserGeneratedContent, platforms: List[str] = None) -> List[SocialPost]:
+        """Share approved user-generated content across specified platforms"""
+        if platforms is None:
+            platforms = ["instagram", "twitter", "linkedin", "tiktok"]
+            
+        posts = []
+        
+        for platform in platforms:
+            # Generate a caption that highlights the user's content
+            content_data = await self._generate_content_with_tool({
+                "content_type": "caption",
+                "topic": f"User-generated content from {content.user_name}",
+                "platform": platform,
+                "tone": "appreciative",
+                "target_audience": "followers and potential customers",
+                "brand_voice": "community-focused, authentic, grateful"
+            })
+            
+            # Schedule for optimal time
+            now = datetime.now(timezone.utc)
+            optimal_times = self.posting_schedule.get(platform, [{"hour": 12, "minute": 0}])
+            next_time = optimal_times[0]
+            
+            scheduled_time = now.replace(
+                hour=next_time["hour"], 
+                minute=next_time["minute"], 
+                second=0, 
+                microsecond=0
+            )
+            
+            if scheduled_time <= now:
+                scheduled_time += timedelta(days=1)
+            
+            post = SocialPost(
+                platform=platform,
+                content_type="user_content",
+                title=f"Community Spotlight - {content.user_name}",
+                content=content_data.get("content", ""),
+                hashtags=content_data.get("hashtags", []) + ["#UserGenerated", "#CommunitySpotlight"],
+                media_url=content.media_url,
+                scheduled_time=scheduled_time
+            )
+            
+            posts.append(post)
+            
+        return posts
+        
+    async def schedule_automated_content(self, days_ahead: int = 7) -> Dict[str, Any]:
+        """Schedule automated content for the specified number of days ahead"""
+        scheduled_posts = []
+        
+        # 1. Generate daily tips for each day
+        for day in range(days_ahead):
+            day_delta = timedelta(days=day)
+            daily_tips = await self.generate_daily_tips(day_delta)
+            scheduled_posts.extend(daily_tips)
+            
+        # 2. Schedule testimonials (2 per week)
+        testimonials = await self.db.testimonials.find({"approved": True}).limit(10).to_list(10)
+        for testimonial in testimonials:
+            testimonial_obj = Testimonial(**testimonial)
+            for platform in ["instagram", "linkedin"]:  # Best platforms for testimonials
+                post = await self.generate_testimonial_post(testimonial_obj, platform)
+                scheduled_posts.append(post)
+                
+        # 3. Schedule case studies (1 per week)
+        case_studies = await self.db.case_studies.find({"approved": True}).limit(5).to_list(5)
+        for case_study in case_studies:
+            content_data = await self._generate_content_with_tool({
+                "content_type": "caption",
+                "topic": f"Case Study: {case_study.get('title', 'Success Story')}",
+                "platform": "linkedin",  # Best for case studies
+                "tone": "professional",
+                "target_audience": "potential customers and industry professionals",
+                "brand_voice": "authoritative, helpful, data-driven"
+            })
+            
+            now = datetime.now(timezone.utc)
+            scheduled_time = now.replace(hour=10, minute=0, second=0, microsecond=0) + timedelta(days=3)
+            
+            post = SocialPost(
+                platform="linkedin",
+                content_type="case_study",
+                title=case_study.get('title', 'Success Story'),
+                content=content_data.get("content", ""),
+                hashtags=content_data.get("hashtags", []),
+                scheduled_time=scheduled_time
+            )
+            
+            scheduled_posts.append(post)
+            
+        # Save all scheduled posts to database
+        for post in scheduled_posts:
+            post_dict = prepare_for_mongo(post.dict())
+            await self.db.social_posts.insert_one(post_dict)
+            
+        return {
+            "scheduled_posts": len(scheduled_posts),
+            "days_covered": days_ahead,
+            "platforms": list(set(post.platform for post in scheduled_posts))
+        }
+        
+    async def generate_daily_tips(self, day_offset: timedelta = timedelta(days=0)) -> List[SocialPost]:
+        """Generate daily social media tips for all platforms with optional day offset"""
+        posts = []
+        
+        for platform, times in self.posting_schedule.items():
+            for time_slot in times:
+                topic = random.choice(self.tip_topics)
+                
+                # Use our own content generation system!
+                content_data = await self._generate_content_with_tool({
+                    "content_type": "caption",
+                    "topic": f"Daily tip: {topic}",
+                    "platform": platform,
+                    "tone": "professional",
+                    "target_audience": "content creators and marketers",
+                    "brand_voice": "helpful, expert, encouraging"
+                })
+                
+                # Schedule for today at optimal time
+                now = datetime.now(timezone.utc)
+                scheduled_time = now.replace(
+                    hour=time_slot["hour"], 
+                    minute=time_slot["minute"], 
+                    second=0, 
+                    microsecond=0
+                )
+                
+                # Apply day offset
+                scheduled_time += day_offset
+                
+                # If time has passed, schedule for tomorrow
+                if scheduled_time <= now:
+                    scheduled_time += timedelta(days=1)
+                
+                post = SocialPost(
+                    platform=platform,
+                    content_type="tip",
+                    title=f"Daily {platform.title()} Tip",
+                    content=content_data.get("content", ""),
+                    hashtags=content_data.get("hashtags", []),
+                    scheduled_time=scheduled_time
+                )
+                
+                posts.append(post)
+        
+        return posts
+>>>>>>> da31648 (Initial commit)
