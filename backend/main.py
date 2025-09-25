@@ -1,10 +1,7 @@
-<<<<<<< HEAD
-=======
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
->>>>>>> da31648 (Initial commit)
 from fastapi import FastAPI, APIRouter, HTTPException, Depends
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
@@ -19,8 +16,6 @@ from datetime import datetime, timezone, timedelta
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 import asyncio
 
-<<<<<<< HEAD
-=======
 from passlib.context import CryptContext
 
 # Define PricingPlan class
@@ -32,8 +27,6 @@ class PricingPlan(BaseModel):
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
->>>>>>> da31648 (Initial commit)
-
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
@@ -42,11 +35,6 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-<<<<<<< HEAD
-# Create the main app without a prefix
-app = FastAPI()
-
-=======
 # Ensure MongoDB collections exist
 async def ensure_collections():
     collections = await db.list_collection_names()
@@ -71,16 +59,12 @@ async def startup_event():
     """Initialize database collections on startup"""
     await ensure_collections()
 
->>>>>>> da31648 (Initial commit)
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
 # Initialize LLM Chat
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY')
 
-<<<<<<< HEAD
-# Pydantic Models
-=======
 # Define pricing plans
 pricing_plans = {
     "free": PricingPlan(
@@ -138,21 +122,11 @@ pricing_plans = {
 }
 
 # Pydantic Models
-class PricingPlan(BaseModel):
-    name: str
-    price: float
-    features: List[str]
-    limits: Dict[str, Any]
-
->>>>>>> da31648 (Initial commit)
 class User(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     email: str
     name: str
-<<<<<<< HEAD
-=======
     password: str = ""
->>>>>>> da31648 (Initial commit)
     plan: str = "free"  # free, pro, agency
     usage_count: int = 0
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -161,8 +135,6 @@ class User(BaseModel):
 class UserCreate(BaseModel):
     email: str
     name: str
-<<<<<<< HEAD
-=======
     password: str = ""
     
 class UserLogin(BaseModel):
@@ -171,7 +143,6 @@ class UserLogin(BaseModel):
 
 class UpgradeRequest(BaseModel):
     plan: str
->>>>>>> da31648 (Initial commit)
 
 class ContentRequest(BaseModel):
     content_type: str  # caption, hashtags, strategy
@@ -249,19 +220,10 @@ async def increment_usage(user_id: str):
         {"$inc": {"usage_count": 1}}
     )
 
-<<<<<<< HEAD
-async def generate_content_with_ai(request: ContentRequest) -> Dict[str, Any]:
-    """Generate content using AI"""
-    try:
-        # Create system message based on content type
-        if request.content_type == "caption":
-            system_message = f"""You are a viral social media content creator. Generate engaging {request.platform} captions that:
-=======
 def get_system_message(request: ContentRequest) -> str:
     """Get the system message for the AI based on the content type"""
     if request.content_type == "caption":
         return f"""You are a viral social media content creator. Generate engaging {request.platform} captions that:
->>>>>>> da31648 (Initial commit)
 - Are optimized for {request.platform}
 - Use a {request.tone} tone
 - Target audience: {request.target_audience or 'general audience'}
@@ -271,15 +233,9 @@ def get_system_message(request: ContentRequest) -> str:
 
 Format your response as JSON with:
 {{"content": "the caption text", "hashtags": ["hashtag1", "hashtag2"], "engagement_tips": ["tip1", "tip2"]}}"""
-<<<<<<< HEAD
-        
-        elif request.content_type == "hashtags":
-            system_message = f"""You are a hashtag optimization expert. Generate trending hashtags for {request.platform} that:
-=======
     
     elif request.content_type == "hashtags":
         return f"""You are a hashtag optimization expert. Generate trending hashtags for {request.platform} that:
->>>>>>> da31648 (Initial commit)
 - Are relevant to the topic
 - Mix popular and niche hashtags
 - Include trending hashtags
@@ -288,15 +244,9 @@ Format your response as JSON with:
 
 Format your response as JSON with:
 {{"hashtags": ["hashtag1", "hashtag2", "hashtag3"], "engagement_tips": ["tip1", "tip2"]}}"""
-<<<<<<< HEAD
-        
-        else:  # strategy
-            system_message = f"""You are a social media strategist. Create a comprehensive content strategy for {request.platform} that:
-=======
     
     else:  # strategy
         return f"""You are a social media strategist. Create a comprehensive content strategy for {request.platform} that:
->>>>>>> da31648 (Initial commit)
 - Provides actionable insights
 - Includes posting schedule recommendations
 - Suggests content types and formats
@@ -306,8 +256,6 @@ Format your response as JSON with:
 Format your response as JSON with:
 {{"content": "detailed strategy", "engagement_tips": ["strategy1", "strategy2", "strategy3"]}}"""
 
-<<<<<<< HEAD
-=======
 def get_fallback_content(request: ContentRequest) -> Dict[str, Any]:
     """Get fallback content if AI generation fails"""
     if request.content_type == "caption":
@@ -332,7 +280,6 @@ async def generate_content_with_ai(request: ContentRequest) -> Dict[str, Any]:
     try:
         system_message = get_system_message(request)
 
->>>>>>> da31648 (Initial commit)
         # Initialize chat
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
@@ -349,78 +296,6 @@ async def generate_content_with_ai(request: ContentRequest) -> Dict[str, Any]:
         response = await chat.send_message(user_message)
         
         # Parse JSON response
-<<<<<<< HEAD
-        import json
-        import re
-        try:
-            # Clean the response first - remove markdown code blocks
-            cleaned_response = response.strip()
-            if cleaned_response.startswith('```json'):
-                cleaned_response = cleaned_response[7:]
-            if cleaned_response.endswith('```'):
-                cleaned_response = cleaned_response[:-3]
-            cleaned_response = cleaned_response.strip()
-            
-            # Remove any extraneous formatting
-            cleaned_response = re.sub(r'^```.*?\n', '', cleaned_response, flags=re.MULTILINE)
-            cleaned_response = re.sub(r'\n```$', '', cleaned_response, flags=re.MULTILINE)
-            
-            parsed_response = json.loads(cleaned_response)
-        except Exception as json_error:
-            # Advanced fallback parsing for malformed responses
-            try:
-                # Try to extract JSON-like content using regex
-                json_pattern = r'\{.*\}'
-                json_match = re.search(json_pattern, response, re.DOTALL)
-                if json_match:
-                    parsed_response = json.loads(json_match.group())
-                else:
-                    raise json_error
-            except:
-                # Final fallback if JSON parsing fails completely
-                if request.content_type == "caption":
-                    parsed_response = {
-                        "content": response,
-                        "hashtags": ["#viral", "#socialmedia", "#content"],
-                        "engagement_tips": ["Post at peak hours", "Engage with comments quickly"]
-                    }
-                elif request.content_type == "hashtags":
-                    # Extract hashtags from response text
-                    hashtag_pattern = r'#\w+'
-                    found_hashtags = re.findall(hashtag_pattern, response)
-                    if not found_hashtags:
-                        found_hashtags = ["#trending", "#viral", "#socialmedia"]
-                    parsed_response = {
-                        "hashtags": found_hashtags,
-                        "engagement_tips": ["Use mix of popular and niche hashtags"]
-                    }
-                else:
-                    parsed_response = {
-                        "content": response,
-                        "engagement_tips": ["Post consistently", "Analyze your metrics"]
-                    }
-        
-        return parsed_response
-        
-    except Exception as e:
-        # Fallback content generation
-        if request.content_type == "caption":
-            return {
-                "content": f"🚀 Exciting update about {request.topic}! What are your thoughts? Let us know in the comments! 👇",
-                "hashtags": ["#trending", "#viral", "#socialmedia"],
-                "engagement_tips": ["Ask questions to increase engagement", "Use emojis to make content more appealing"]
-            }
-        elif request.content_type == "hashtags":
-            return {
-                "hashtags": ["#trending", "#viral", f"#{request.topic.lower().replace(' ', '')}", "#socialmedia", "#content"],
-                "engagement_tips": ["Mix popular and niche hashtags", "Research trending hashtags daily"]
-            }
-        else:
-            return {
-                "content": f"Content Strategy for {request.topic}: 1. Create educational content 2. Share behind-the-scenes 3. Engage with your audience 4. Post consistently 5. Analyze and optimize",
-                "engagement_tips": ["Post 3-5 times per week", "Use analytics to optimize posting times", "Engage with your community"]
-            }
-=======
         return parse_ai_response(response, request.content_type)
         
     except Exception as e:
@@ -480,7 +355,6 @@ def parse_ai_response(response: str, content_type: str) -> Dict[str, Any]:
                 }
     
     return parsed_response
->>>>>>> da31648 (Initial commit)
 
 # API Routes
 @api_router.post("/users", response_model=User)
@@ -489,10 +363,6 @@ async def create_user(user_data: UserCreate):
     # Check if user already exists
     existing_user = await get_user_by_email(user_data.email)
     if existing_user:
-<<<<<<< HEAD
-        return existing_user
-    
-=======
         # If user exists but doesn't have a password, update it
         if not existing_user.password and user_data.password:
             hashed_password = pwd_context.hash(user_data.password)
@@ -504,22 +374,11 @@ async def create_user(user_data: UserCreate):
         return existing_user
     
     user_data.password = pwd_context.hash(user_data.password)
->>>>>>> da31648 (Initial commit)
     user = User(**user_data.dict())
     user_dict = prepare_for_mongo(user.dict())
     await db.users.insert_one(user_dict)
     return user
 
-<<<<<<< HEAD
-@api_router.get("/users/{email}")
-async def get_user(email: str):
-    """Get user by email"""
-    user = await get_user_by_email(email)
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-    return user
-
-=======
 @api_router.post("/login")
 async def login_user(login_data: UserLogin):
     """Login a user"""
@@ -661,7 +520,6 @@ async def share_user_generated_content(request: UserGeneratedContentRequest):
     
     return {"scheduled_posts": len(posts), "platforms": [post.platform for post in posts]}
 
->>>>>>> da31648 (Initial commit)
 @api_router.post("/generate", response_model=ContentResponse)
 async def generate_content(request: ContentRequest, user_email: str):
     """Generate social media content"""
@@ -785,8 +643,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-<<<<<<< HEAD
-=======
 # Pricing plans endpoint
 @api_router.get("/pricing-plans")
 async def get_pricing_plans():
@@ -801,7 +657,6 @@ async def get_pricing_plans():
         ]
     }
 
->>>>>>> da31648 (Initial commit)
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -811,8 +666,4 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
-<<<<<<< HEAD
     client.close()
-=======
-    client.close()
->>>>>>> da31648 (Initial commit)

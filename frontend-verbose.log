@@ -1,0 +1,10 @@
+npm verbose cli /home/jules/.nvm/versions/node/v22.17.1/bin/node /home/jules/.nvm/versions/node/v22.17.1/bin/npm
+npm info using npm@11.5.1
+npm info using node@v22.17.1
+npm verbose title npm start
+npm verbose argv "start" "--prefix" "frontend" "--loglevel" "verbose"
+npm verbose logfile logs-max:10 dir:/home/jules/.npm/_logs/2025-09-25T04_55_47_600Z-
+npm verbose logfile /home/jules/.npm/_logs/2025-09-25T04_55_47_600Z-debug-0.log
+
+> start
+> craco start
